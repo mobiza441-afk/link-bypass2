@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Link Bypass Tool</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0f172a; color:#e2e8f0; display:flex; justify-content:center; padding:40px 16px; }
+    .box { max-width:640px; width:100%; background:#1e293b; padding:24px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+    h1 { margin:0 0 16px; font-size:22px; }
+    input, button { width:100%; padding:12px; margin-top:8px; border-radius:8px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; }
+    button { background:#2563eb; border:none; cursor:pointer; font-weight:600; }
+    button:hover { background:#1d4ed8; }
+    .result { margin-top:16px; padding:12px; background:#0b1220; border-radius:8px; word-break:break-all; display:none; }
+    a { color:#60a5fa; }
+    .note { font-size:12px; color:#94a3b8; margin-top:12px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>🔗 Link Bypass / Redirect Cleaner</h1>
+    <p>วางลิงก์ที่มีการแนบ redirect/tracking แล้วกดปุ่ม เพื่อดึง URL ปลายทางจริง</p>
+    <input id="urlInput" type="url" placeholder="https://example.com/?url=https://target.com/..." />
+    <button onclick="clean()">ดึงลิงก์จริง</button>
+    <div id="result" class="result"></div>
+    <p class="note">หมายเหตุ: เครื่องมือนี้ใช้สำหรับลิงก์ที่ฝัง URL ปลายทางใน query string เท่านั้น (เช่น ?url=, ?redirect=, ?u=) ไม่สามารถ bypass ระบบ verify ฝั่งเซิร์ฟเวอร์ได้</p>
+  </div>
+
+<script>
+function clean() {
+  const input = document.getElementById('urlInput').value.trim();
+  const resultDiv = document.getElementById('result');
+  resultDiv.style.display = 'block';
+
+  if (!input) {
+    resultDiv.innerHTML = '⚠️ กรุณาวางลิงก์ก่อน';
+    return;
+  }
+
+  try {
+    const url = new URL(input);
+    const params = ['url','redirect','redirect_uri','next','target','dest','u','link','to'];
+    let found = null;
+
+    for (const p of params) {
+      const val = url.searchParams.get(p);
+      if (val && /^https?:\/\//i.test(val)) {
+        found = val;
+        break;
+      }
+    }
+
+    if (found) {
+      resultDiv.innerHTML = `✅ พบลิงก์ปลายทาง:<br><a href="${found}" target="_blank" rel="noopener">${found}</a><br><br>
+      <button onclick="window.open('${found}', '_blank')">ไปยังลิงก์จริง</button>`;
+    } else {
+      resultDiv.innerHTML = `ℹ️ ไม่พบ URL ฝังอยู่ ลิงก์นี้อาจเป็น redirect ฝั่งเซิร์ฟเวอร์ ลองกดไปเลย: <a href="${input}" target="_blank">${input}</a>`;
+    }
+  } catch (e) {
+    resultDiv.innerHTML = '❌ รูปแบบลิงก์ไม่ถูกต้อง';
+  }
+}
+</script>
+</body>
+</html>
